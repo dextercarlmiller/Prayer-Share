@@ -21,7 +21,16 @@ export function Login() {
     setError(null)
     const { error: err } = await signIn(email, password)
     setLoading(false)
-    if (err) setError('The email or password didn\'t match. Please try again.')
+    if (err) {
+      const msg = (err.message ?? '').toLowerCase()
+      if (msg.includes('email not confirmed')) {
+        setError('Please confirm your email before signing in — check your inbox for a confirmation link.')
+      } else if (msg.includes('invalid login credentials') || msg.includes('invalid credentials')) {
+        setError("The email or password didn't match. Please try again.")
+      } else {
+        setError(err.message || "Sign in failed. Please try again.")
+      }
+    }
   }
 
   return (
